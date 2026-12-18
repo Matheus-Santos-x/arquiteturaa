@@ -90,7 +90,29 @@ export function ScrollVideoSequence({
       pinSpan = Math.max(1, section.offsetHeight - stickyH - holdSpan);
     }
 
+    // Celular + hero: faixa livre entre o fim do texto e a barra de progresso (fração da altura),
+    // para a casa ficar centrada no espaço que sobra e nunca encostar no texto.
+    let freeTopFrac = -1;
+    let freeBottomFrac = 1;
+    function measureFreeBand() {
+      freeTopFrac = -1;
+      freeBottomFrac = 1;
+      const el = introRef.current;
+      if (!isMobile || fitMode !== 'bottom-contain' || !el) return;
+      const box = sticky.getBoundingClientRect();
+      if (box.height < 1) return;
+      const prev = el.style.transform;
+      el.style.transform = 'none'; // mede sem o deslocamento da animação de saída
+      const copy = el.querySelector('.hero-copy') || el;
+      const textBottom = copy.getBoundingClientRect().bottom;
+      el.style.transform = prev;
+      const hudTop = hudRef.current ? hudRef.current.getBoundingClientRect().top : box.bottom;
+      freeTopFrac = (textBottom - box.top) / box.height;
+      freeBottomFrac = (hudTop - box.top) / box.height;
+    }
+
     function fitCanvas() {
+      measureFreeBand();
       const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
@@ -253,10 +275,22 @@ export function ScrollVideoSequence({
       const dx = (cw - dw) * 0.5;
       let dy = (ch - dh) * 0.5;
       if (fitMode === 'bottom-contain') {
-        dy = isMobile ? ch * 0.87 - dh : ch - dh;
+        if (isMobile && freeTopFrac >= 0) {
+          // A parte de cima do quadro é céu claro que some no fundo: o que aparece começa em ~22% da altura.
+          const top = freeTopFrac * ch + ch * 0.02;
+          const bottom = freeBottomFrac * ch - ch * 0.015;
+          dy = (top + bottom) * 0.5 - dh * 0.61;
+          dy = Math.min(dy, bottom - dh * 0.97);
+          dy = Math.max(dy, top - dh * 0.22);
+        } else {
+          dy = isMobile ? ch * 0.87 - dh : ch - dh;
+        }
       } else if (fitMode === 'center-low') {
         dy = isMobile ? ch * 0.60 - dh * 0.5 : ch * 0.54 - dh * 0.5;
       }
+      // Suavização de alta qualidade (redimensionar o canvas reinicia o estado, por isso fica aqui).
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, dx, dy, dw, dh);
 
       if (portalZoom && feather > 0.004) {
@@ -430,6 +464,9 @@ export function ScrollVideoSequence({
     measureLayout();
     fitCanvas();
     sync(scrollSuaveY(), true);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (!destroyed) fitCanvas(); });
+    }
 
     const unsubscribe = assinarScrollSuave((y) => sync(y, false));
 
