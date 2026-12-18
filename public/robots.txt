@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Trocar pelo domínio final do escritório ao publicar
+Sitemap: https://atelier-terras.workers.dev/sitemap.xml
