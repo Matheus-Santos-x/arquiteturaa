@@ -545,6 +545,15 @@ main {
   color: var(--ink-muted);
 }
 
+/* Abertura do Vídeo 2 (Da Planta à Casa): bloco próprio acima da planta, no mesmo tom do papel */
+.blueprint-intro {
+  position: relative;
+  z-index: 4;
+  background: #efeee5;
+  padding: clamp(72px, 10vh, 120px) 0 clamp(4px, 1.5vh, 18px);
+  scroll-margin-top: var(--header-h);
+}
+
 /* Overlay da abertura do Vídeo 2 (Da Planta à Casa) */
 .blueprint-overlay {
   position: relative;
@@ -1836,6 +1845,11 @@ main {
 
   .blueprint-overlay {
     padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 16px);
+  }
+  /* No celular o bloco fica sem altura: só marca onde o menu "Da Planta" leva */
+  .blueprint-intro {
+    padding: 0;
+    scroll-margin-top: 0;
   }
   .blueprint-title {
     font-size: clamp(2rem, 8vw, 2.7rem);

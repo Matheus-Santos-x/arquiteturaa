@@ -379,6 +379,19 @@ export function App() {
         {/* ATO IIb — Estudo de Luz Solar interativo (07h -> 21h) preparando a virada do Vídeo 2 */}
         <EstudoSolar />
 
+        {/* ATO IIc — Abertura do Vídeo 2: o título fica ACIMA da planta (fora da moldura), não por cima do desenho */}
+        {/* No PC o título fica neste bloco, acima da moldura da planta. No celular a planta é desenhada
+            baixa e sobra espaço limpo em cima dela, então lá o título continua dentro da cena (abaixo). */}
+        <header id="da-planta" className="blueprint-intro">
+          <div className="container hide-mobile">
+            <div className="blueprint-copy">
+              <span className="eyebrow">{VIDEO_2.eyebrow}</span>
+              <h2 className="blueprint-title">{VIDEO_2.title}</h2>
+              <p className="blueprint-sub">{VIDEO_2.subtitle}</p>
+            </div>
+          </div>
+        </header>
+
         {/* ATO IIc — Vídeo 2 frame a frame (Planta clara -> Casa iluminada noturna) */}
         <ScrollVideoSequence
           id={VIDEO_2.id}
@@ -395,12 +408,11 @@ export function App() {
           className="seq-blueprint"
         >
           {({ introRef }) => (
-            <div ref={introRef} className="blueprint-overlay container">
+            <div ref={introRef} className="blueprint-overlay container only-mobile">
               <div className="blueprint-copy">
                 <span className="eyebrow">{VIDEO_2.eyebrow}</span>
                 <h2 className="blueprint-title">{VIDEO_2.title}</h2>
-                <p className="blueprint-sub hide-mobile">{VIDEO_2.subtitle}</p>
-                <p className="blueprint-sub only-mobile">{VIDEO_2.bodyMobile}</p>
+                <p className="blueprint-sub">{VIDEO_2.bodyMobile}</p>
               </div>
             </div>
           )}

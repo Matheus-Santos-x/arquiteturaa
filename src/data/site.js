@@ -41,7 +41,7 @@ export const SEO = {
 export const NAV_LINKS = [
   { label: 'Visão', href: '#visao' },
   { label: 'Luz Solar', href: '#luz' },
-  { label: 'Da Planta', href: '#planta' },
+  { label: 'Da Planta', href: '#da-planta' },
   { label: 'Comparar', href: '#comparar' },
   { label: 'Estudos', href: '#obras' },
   { label: 'Processo', href: '#processo' },
