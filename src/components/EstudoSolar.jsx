@@ -125,7 +125,9 @@ export function EstudoSolar() {
       const u = clamp01((scrollY - start) / Math.max(1, end - start));
       // Desliza de 08h00 (manhã) até 21h00 (noite profunda) preparando a entrada do Vídeo 2
       const nextHour = Number((8.0 + u * 13.0).toFixed(2));
-      setHour((prev) => (Math.abs(prev - nextHour) > 0.08 ? nextHour : prev));
+      // Celular: passos de ~9 min no relógio (metade dos redesenhos, a olho não muda nada)
+      const passo = window.innerWidth < 960 ? 0.15 : 0.08;
+      setHour((prev) => (Math.abs(prev - nextHour) > passo || (u >= 1 && prev !== nextHour) || (u <= 0 && prev !== nextHour) ? nextHour : prev));
     }
 
     measure();

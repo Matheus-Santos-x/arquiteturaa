@@ -501,6 +501,7 @@ main {
   padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + clamp(22px, 4.5vh, 54px));
   pointer-events: auto;
   transform-origin: center top;
+  will-change: transform, opacity; /* some com escala a cada quadro: em camada própria não repinta o texto */
 }
 
 .hero-copy {
@@ -790,6 +791,7 @@ main {
 .solar-section {
   position: relative;
   z-index: 2;
+  contain: layout style; /* recálculo a cada passo do relógio fica preso nesta seção */
   background: rgba(234, 226, 212, 0.72);
   color: var(--ink);
   padding-block: var(--section-y-desktop);
@@ -902,6 +904,14 @@ main {
 }
 .solar-img--night,
 .solar-img--deep-night {
+  will-change: opacity;
+}
+/* Filtro e opacidade mudam a cada passo do scroll: em camada própria a placa de vídeo aplica sem repintar a foto */
+.solar-img--day {
+  will-change: filter;
+}
+.solar-sunset-sky,
+.solar-wash {
   will-change: opacity;
 }
 
@@ -1118,7 +1128,17 @@ main {
   border-radius: 36px 36px 0 0;
   margin-top: -100vh;
   margin-top: -100lvh;
+  /* Pelo menos a altura da tela: a folha cobre os últimos 100lvh do Vídeo 2 inteiros
+     (no celular ela era mais baixa e sobrava uma faixa escura do vídeo por baixo da galeria) */
+  min-height: 100vh;
+  min-height: 100lvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   box-shadow: 0 -32px 72px -28px rgba(0, 0, 0, 0.58);
+}
+.ambient-ribbon.is-blur-interno {
+  filter: none;
 }
 
 .compare-section {

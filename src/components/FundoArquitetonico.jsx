@@ -16,9 +16,10 @@ export function FundoArquitetonico() {
 
   useEffect(() => {
     const ribbonCanvas = ribbonRef.current;
+    const backdrop = ribbonCanvas ? ribbonCanvas.parentElement : null;
     const gridCanvas = gridRef.current;
     const grainEl = grainRef.current;
-    if (!ribbonCanvas || !gridCanvas) return undefined;
+    if (!ribbonCanvas || !gridCanvas || !backdrop) return undefined;
 
     const rCtx = ribbonCanvas.getContext('2d');
     const gCtx = gridCanvas.getContext('2d');
@@ -63,6 +64,23 @@ export function FundoArquitetonico() {
     let boostTarget = 1;
     let boostCurrent = 1;
 
+    // Desfoque dentro do próprio canvas pequeno (bem mais barato que o blur do CSS na tela inteira).
+    // Safari antigo não tem ctx.filter: lá continua o blur do CSS.
+    const blurInterno = 'filter' in CanvasRenderingContext2D.prototype;
+    let blurPx = 0;
+    let mobileAgora = window.innerWidth < MOBILE_BREAKPOINT;
+    let ultimoDesenho = 0;
+    // Trechos em que um vídeo opaco cobre a tela inteira: o fundo nem aparece, então não desenha
+    let coberturas = [];
+    let escondido = false;
+    function medirCoberturas() {
+      const sy0 = window.scrollY || 0;
+      coberturas = [...document.querySelectorAll('.seq-section')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.top + sy0, r.height];
+      });
+    }
+
     function resize() {
       const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
       width = gridCanvas.clientWidth || window.innerWidth;
@@ -74,6 +92,10 @@ export function FundoArquitetonico() {
       rH = Math.max(160, Math.round(height * rScale));
       ribbonCanvas.width = rW;
       ribbonCanvas.height = rH;
+      mobileAgora = isMobile;
+      blurPx = (isMobile ? 18 : 26) * rScale;
+      ribbonCanvas.classList.toggle('is-blur-interno', blurInterno);
+      medirCoberturas();
 
       // Camada de marcas arquitetônicas nítidas
       gDpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
@@ -106,6 +128,26 @@ export function FundoArquitetonico() {
         return;
       }
 
+      const syAgora = window.scrollY || 0;
+      const vh = window.innerHeight;
+      let coberto = false;
+      for (let i = 0; i < coberturas.length; i++) {
+        const [top, h] = coberturas[i];
+        if (syAgora >= top + 1 && syAgora + vh <= top + h - 1) { coberto = true; break; }
+      }
+      if (coberto !== escondido) {
+        escondido = coberto;
+        backdrop.style.visibility = coberto ? 'hidden' : '';
+      }
+      if (coberto) {
+        lastTime = now;
+        lastScrollY = syAgora;
+        return;
+      }
+      // Celular: 30 quadros por segundo bastam para um fundo lento e desfocado
+      if (mobileAgora && now - ultimoDesenho < 31) return;
+      ultimoDesenho = now;
+
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -133,7 +175,9 @@ export function FundoArquitetonico() {
       // =========================================================================
       // 1) CORDA CINZA CLARO COM BRILHO INTERNO SUAVE (desenhada no canvas blur)
       // =========================================================================
+      rCtx.filter = 'none';
       rCtx.clearRect(0, 0, rW, rH);
+      if (blurInterno) rCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
       rCtx.lineCap = 'round';
       rCtx.lineJoin = 'round';
 
@@ -242,9 +286,13 @@ export function FundoArquitetonico() {
       }
     };
     window.addEventListener('resize', onResize, { passive: true });
+    // A altura das seções muda quando fontes e imagens carregam: mede de novo
+    const roCorpo = new ResizeObserver(() => medirCoberturas());
+    roCorpo.observe(document.body);
 
     return () => {
       cancelAnimationFrame(raf);
+      roCorpo.disconnect();
       window.removeEventListener('resize', onResize);
     };
   }, []);

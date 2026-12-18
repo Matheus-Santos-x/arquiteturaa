@@ -290,7 +290,7 @@ export function ScrollVideoSequence({
       }
       // Suavização de alta qualidade (redimensionar o canvas reinicia o estado, por isso fica aqui).
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
+      ctx.imageSmoothingQuality = isMobile ? 'low' : 'high'; // no celular o quadro já vem do tamanho da tela
       ctx.drawImage(img, dx, dy, dw, dh);
 
       if (portalZoom && feather > 0.004) {
@@ -302,12 +302,18 @@ export function ScrollVideoSequence({
       if (destroyed || frames[idx]) return;
       const img = new Image();
       img.decoding = 'async';
-      img.onload = () => {
+      const pronto = () => {
         if (destroyed) return;
         loaded[idx] = true;
         if (idx === 0 || idx === currentFrame || lastDrawn === -1) {
           drawFrame(currentFrame, true);
         }
+      };
+      // decode() descomprime fora da linha principal: o drawImage do scroll não trava decodificando
+      img.onload = () => {
+        if (destroyed) return;
+        if (img.decode) img.decode().then(pronto, pronto);
+        else pronto();
       };
       img.src = `${dir}/${pad3(idx + 1)}.webp`;
       frames[idx] = img;
