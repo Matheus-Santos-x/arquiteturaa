@@ -30,6 +30,11 @@ function passo(agora) {
   if (atual === null || !suavizar()) atual = alvo;
   else {
     atual += (alvo - atual) * (1 - Math.exp(-K * dt));   // curva exponencial POR TEMPO (igual em 60 ou 120 Hz)
+    // Teto de atraso: rolando rápido (subindo até o topo, por exemplo) os efeitos acompanham a página
+    // em vez de ficarem para trás e rodarem todos de uma vez depois que ela parou
+    const m = window.innerHeight * 0.28;
+    if (alvo - atual > m) atual = alvo - m;
+    else if (atual - alvo > m) atual = alvo + m;
     if (Math.abs(alvo - atual) < 0.3) atual = alvo;
   }
   avisar();

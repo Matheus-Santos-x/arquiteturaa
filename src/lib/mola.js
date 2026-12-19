@@ -34,11 +34,21 @@ export function molaEstavel(atual, vel, alvo, omega, dt) {
    span / tempoMinimo px/s: a sequência inteira leva pelo menos ~3,4 s.
 
    const seg = criarSeguidor({ span: () => alturaPresa, tempoMinimo: 3.4, aoMudar: (y) => desenhar(y) });
+   (atrasoMax, padrão 28% da tela: o quanto a animação pode ficar atrás do scroll real)
    addEventListener('scroll', () => seg.chutar(limitar(scrollY)), { passive: true });
    // carregamento / resize de largura: seg.pular(scrollY)
    --------------------------------------------------------------------- */
-export function criarSeguidor({ span, tempoMinimo = 3.4, omega = 6.5, aoMudar }) {
+export function criarSeguidor({ span, tempoMinimo = 3.4, omega = 6.5, atrasoMax = () => window.innerHeight * 0.28, aoMudar }) {
   const s = { x: null, v: 0, alvo: 0, raf: 0, ultimo: 0 };
+  /* TETO DE ATRASO: a animação nunca fica mais que ~28% da tela atrás do scroll real.
+     Sem isto, quem rola rápido até o topo chega lá e vê a sequência inteira se desfazendo
+     acelerada no lugar errado. Com o teto ela desfaz junto com a página e termina logo. */
+  const limitar = () => {
+    if (s.x === null) return;
+    const m = Math.max(1, atrasoMax());
+    if (s.alvo - s.x > m) s.x = s.alvo - m;
+    else if (s.x - s.alvo > m) s.x = s.alvo + m;
+  };
   const passo = (agora) => {
     s.raf = 0;
     const dt = Math.min(0.05, Math.max(0.001, (agora - s.ultimo) / 1000));
@@ -54,6 +64,7 @@ export function criarSeguidor({ span, tempoMinimo = 3.4, omega = 6.5, aoMudar })
       nx = s.x + Math.max(-maxPasso, Math.min(maxPasso, nx - s.x));
       s.x = nx; s.v = nv; resto -= h;
     }
+    limitar();
     const fim = Math.abs(s.alvo - s.x) < 0.5 && Math.abs(s.v) < 2;
     if (fim) { s.x = s.alvo; s.v = 0; }
     aoMudar(s.x);

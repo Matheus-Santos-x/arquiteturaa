@@ -429,7 +429,7 @@ export function ScrollVideoSequence({
 
     const seguidor = criarSeguidor({
       span: () => pinSpan,
-      tempoMinimo: 2.8,
+      tempoMinimo: 2.0,
       omega: 6.5,
       aoMudar: (y) => applyProgress(y),
     });
@@ -479,7 +479,8 @@ export function ScrollVideoSequence({
       document.fonts.ready.then(() => { if (!destroyed) fitCanvas(); });
     }
 
-    const unsubscribe = assinarScrollSuave((y) => sync(y, false));
+    // O seguidor já suaviza: lê o scroll REAL (somar as duas suavizações dobrava o atraso no celular)
+    const unsubscribe = assinarScrollSuave(() => sync(window.scrollY || window.pageYOffset || 0, false));
 
     const ro = new ResizeObserver(() => {
       const nextWidth = window.innerWidth;

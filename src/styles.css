@@ -133,6 +133,8 @@ a {
   inset: -48px;
   width: calc(100% + 96px);
   height: calc(100% + 96px);
+  max-width: none; /* o reset de canvas (max-width: 100%) cortava a sobra da direita: a corda não chegava na borda */
+  max-height: none;
   filter: blur(26px);
   opacity: 0.92;
 }
