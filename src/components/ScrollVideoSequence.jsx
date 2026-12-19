@@ -72,6 +72,7 @@ export function ScrollVideoSequence({
 
     let currentFrame = 0;
     let currentProgress = 0;
+    let currentBuild = 0; // progresso da construção (no celular começa depois que o texto do hero some)
     let lastDrawn = -1;
     let lastFeather = -1;
     let sectionTop = 0;
@@ -236,7 +237,7 @@ export function ScrollVideoSequence({
       let insetFracX = 0;
       if (portalZoom) {
         // Totalmente suave enquanto o terreno está vazio; abre rapidamente assim que a estrutura sobe
-        const ft = clamp01((progressU - 0.015) / 0.08);
+        const ft = clamp01((currentBuild - 0.015) / 0.08);
         const smooth = ft * ft * (3 - 2 * ft);
         feather = 1 - smooth;
         const portalT = clamp01(progressU / 0.16);
@@ -347,9 +348,13 @@ export function ScrollVideoSequence({
 
     function applyProgress(scrollY) {
       const u = clamp01((scrollY - sectionTop) / pinSpan);
-      const targetFrame = Math.min(count - 1, Math.round(u * (count - 1)));
+      // Celular (hero): o texto some primeiro (até 9%) e a construção só começa em 10% do scroll
+      const atraso = portalZoom && isMobile ? 0.1 : 0;
+      const build = clamp01((u - atraso) / (1 - atraso));
+      const targetFrame = Math.min(count - 1, Math.round(build * (count - 1)));
       currentFrame = targetFrame;
       currentProgress = u;
+      currentBuild = build;
       drawFrame(targetFrame, false, u);
 
       if (barFillRef.current) {
@@ -372,7 +377,7 @@ export function ScrollVideoSequence({
       }
 
       if (introRef.current) {
-        const fadeOut = clamp01(1 - u / 0.20);
+        const fadeOut = clamp01(1 - u / (atraso > 0 ? atraso * 0.9 : 0.2));
         const diveScale = portalZoom ? 1 + (1 - fadeOut) * 0.12 : 1;
         introRef.current.style.opacity = fadeOut.toFixed(3);
         introRef.current.style.transform = `translate3d(0, ${(-u * 44).toFixed(1)}px, 0) scale(${diveScale.toFixed(4)})`;
@@ -394,7 +399,7 @@ export function ScrollVideoSequence({
       if (stages.length) {
         let idx = 0;
         for (let i = 0; i < stages.length; i++) {
-          if (u >= stages[i].at) idx = i;
+          if (build >= stages[i].at) idx = i;
         }
         if (idx !== lastStageIdx) {
           lastStageIdx = idx;
