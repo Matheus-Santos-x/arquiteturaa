@@ -463,12 +463,12 @@ main {
   background: var(--bg-hero);
 }
 .seq-hero {
-  height: 270svh;
+  height: 219svh;
   background: var(--bg-hero);
 }
 .seq-blueprint {
-  height: calc(255svh + 100vh);
-  height: calc(255svh + 100lvh);
+  height: calc(209svh + 100vh);
+  height: calc(209svh + 100lvh);
   background: #efeee5;
 }
 
@@ -1838,13 +1838,13 @@ main {
     font-size: 0.84rem;
   }
 
-  /* Vídeos presos no celular: 290svh e 270svh com seguidor suave */
+  /* Vídeos presos no celular: 30% menos rolagem que antes (era 290svh e 270svh) */
   .seq-hero {
-    height: 290svh;
+    height: 233svh;
   }
   .seq-blueprint {
-    height: calc(270svh + 100vh);
-    height: calc(270svh + 100lvh);
+    height: calc(219svh + 100vh);
+    height: calc(219svh + 100lvh);
   }
 
   .hero-overlay {

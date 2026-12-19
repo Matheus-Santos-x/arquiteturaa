@@ -229,9 +229,16 @@ export function ScrollVideoSequence({
       ctx.restore();
     }
 
+    // index pode ser fracionário (ex.: 12,4): desenha o quadro 12 e mistura 40% do 13 por cima,
+    // assim a casa avança em passos bem menores que um quadro inteiro (sem o "tec, tec" no dedo).
     function drawFrame(index, force = false, progressU = currentProgress) {
-      const best = findBestLoadedFrame(index);
+      const base = Math.min(count - 1, Math.max(0, Math.floor(index)));
+      const best = findBestLoadedFrame(base);
       if (best < 0) return;
+      let mix = Math.round((index - base) * 24) / 24;
+      const next = best === base && mix > 0 && base + 1 < count && loaded[base + 1] ? base + 1 : -1;
+      if (next < 0) mix = 0;
+      const drawKey = best + mix;
 
       let feather = 0;
       let insetFracX = 0;
@@ -245,11 +252,11 @@ export function ScrollVideoSequence({
         insetFracX = ((1 - eased) * (isMobile ? 3.5 : 4.5)) / 100;
       }
 
-      if (!force && best === lastDrawn && Math.abs(feather - lastFeather) < 0.004) return;
+      if (!force && drawKey === lastDrawn && Math.abs(feather - lastFeather) < 0.004) return;
 
       const img = frames[best];
       if (!img || !img.naturalWidth) return;
-      lastDrawn = best;
+      lastDrawn = drawKey;
       lastFeather = feather;
 
       const cw = canvas.width;
@@ -293,6 +300,11 @@ export function ScrollVideoSequence({
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = isMobile ? 'low' : 'high'; // no celular o quadro já vem do tamanho da tela
       ctx.drawImage(img, dx, dy, dw, dh);
+      if (next >= 0 && frames[next]) {
+        ctx.globalAlpha = mix;
+        ctx.drawImage(frames[next], dx, dy, dw, dh);
+        ctx.globalAlpha = 1;
+      }
 
       if (portalZoom && feather > 0.004) {
         drawTerrainHorizonFeather(dx, dy, dw, dh, cw, ch, feather, insetFracX);
@@ -306,7 +318,8 @@ export function ScrollVideoSequence({
       const pronto = () => {
         if (destroyed) return;
         loaded[idx] = true;
-        if (idx === 0 || idx === currentFrame || lastDrawn === -1) {
+        const atual = Math.floor(currentFrame);
+        if (idx === 0 || idx === atual || idx === atual + 1 || lastDrawn === -1) {
           drawFrame(currentFrame, true);
         }
       };
@@ -351,7 +364,7 @@ export function ScrollVideoSequence({
       // Celular (hero): o texto some primeiro (até 9%) e a construção só começa em 10% do scroll
       const atraso = portalZoom && isMobile ? 0.1 : 0;
       const build = clamp01((u - atraso) / (1 - atraso));
-      const targetFrame = Math.min(count - 1, Math.round(build * (count - 1)));
+      const targetFrame = Math.min(count - 1, build * (count - 1));
       currentFrame = targetFrame;
       currentProgress = u;
       currentBuild = build;
@@ -429,7 +442,7 @@ export function ScrollVideoSequence({
 
     const seguidor = criarSeguidor({
       span: () => pinSpan,
-      tempoMinimo: 2.0,
+      tempoMinimo: 1.4,
       omega: 6.5,
       aoMudar: (y) => applyProgress(y),
     });
