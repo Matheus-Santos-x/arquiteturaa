@@ -34,7 +34,7 @@ export const SEO = {
   title: 'Atelier Terras | Arquitetura Residencial e Interiores de Alto Padrão',
   description:
     'Projetos residenciais autorais, arquitetura orgânica em pedra e madeira, interiores e acompanhamento técnico do terreno à entrega.',
-  url: 'https://atelier-terras.workers.dev', // Trocar pelo domínio final
+  url: 'https://arquiteturaa.ematheus455.workers.dev', // Trocar pelo domínio final
   ogImage: '/images/og-capa.webp',
 };
 

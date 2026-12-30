@@ -313,24 +313,49 @@ main {
 /* =============================================================================
    Header quieto (Aesop / MengTo)
    ============================================================================= */
+/* Header: pílula de vidro flutuante (some ao descer, volta ao subir) */
 .site-header {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 60;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 0;
   height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
   display: flex;
-  align-items: center;
-  background: rgba(234, 234, 231, 0.74);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid transparent;
-  transition: background-color 280ms var(--ease-out), border-color 280ms var(--ease-out);
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
 }
-.site-header.is-scrolled {
-  background: rgba(245, 240, 232, 0.88);
-  border-bottom-color: var(--line);
+.site-header .header-inner {
+  pointer-events: auto;
+  width: min(var(--container-max), 100%);
+  min-height: calc(var(--header-h) - 14px);
+  padding: 6px 8px 6px 22px;
+  border-radius: var(--radius-pill);
+  background: rgba(240, 238, 233, 0.72);
+  border: 1px solid rgba(27, 24, 20, 0.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 8px 30px rgba(27, 24, 20, 0.06);
+  transition: transform 520ms var(--ease-out), opacity 320ms var(--ease-out),
+    background-color 280ms var(--ease-out), border-color 280ms var(--ease-out);
+}
+.site-header.is-scrolled .header-inner {
+  background: rgba(245, 240, 232, 0.9);
+  border-color: var(--line);
+}
+.site-header[data-escondido] .header-inner {
+  transform: translateY(calc(-100% - 24px));
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .header-inner {
+    transition: opacity 200ms linear;
+  }
+  .site-header[data-escondido] .header-inner {
+    transform: none;
+  }
 }
 
 .header-inner {
@@ -1836,6 +1861,26 @@ main {
   .btn-header {
     padding: 9px 14px;
     font-size: 0.84rem;
+  }
+  /* pílula baixinha no celular: WhatsApp só com o ícone e subtítulo numa linha */
+  .site-header .header-inner {
+    padding: 5px 6px 5px 18px;
+  }
+  .site-header .brand-mark__sub {
+    white-space: nowrap;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+  .site-header .btn-header {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .site-header .btn-header span {
+    display: none;
   }
 
   /* Vídeos presos no celular: 30% menos rolagem que antes (era 290svh e 270svh) */

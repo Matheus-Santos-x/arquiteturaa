@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Trocar pelo domínio final do escritório ao publicar
-Sitemap: https://atelier-terras.workers.dev/sitemap.xml
+Sitemap: https://arquiteturaa.ematheus455.workers.dev/sitemap.xml

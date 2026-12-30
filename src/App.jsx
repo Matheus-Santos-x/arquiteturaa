@@ -24,12 +24,16 @@ import { ProcessoEtapas } from './components/ProcessoEtapas.jsx';
 import { FaqAcordeao } from './components/FaqAcordeao.jsx';
 import { BriefingForm } from './components/BriefingForm.jsx';
 
+import { useHeaderQueSome } from './lib/headerQueSome.js';
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const rootRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [headerScrolled, setHeaderScrolled] = useState(false);
+  const headerRef = useRef(null);
+  const lenisRef = useRef(null);
+  useHeaderQueSome(headerRef, menuOpen);
   const [hideFloatingCta, setHideFloatingCta] = useState(true);
   const [inPinnedStage, setInPinnedStage] = useState(true);
 
@@ -46,6 +50,7 @@ export function App() {
       smoothWheel: true,
       syncTouch: false,
     });
+    lenisRef.current = lenis;
 
     const onLenisScroll = () => {
       ScrollTrigger.update();
@@ -223,6 +228,7 @@ export function App() {
       window.removeEventListener('resize', onResize);
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
@@ -230,8 +236,25 @@ export function App() {
     event.preventDefault();
     setMenuOpen(false);
     const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!target) return;
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // pelo Lenis: a rolagem do navegador brigava com ele e o clique dava tranco
+    if (lenisRef.current) {
+      const lenis = lenisRef.current;
+      lenis.scrollTo(target, {
+        duration: 1.3,
+        immediate: reduzido,
+        force: true,
+        easing: (t) => 1 - Math.pow(1 - t, 4),
+        // as seções presas acima mudam de altura no caminho: se parou fora do lugar, ajusta
+        onComplete: () => {
+          const margem = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+          const sobra = target.getBoundingClientRect().top - margem;
+          if (Math.abs(sobra) > 24) lenis.scrollTo(target, { duration: 0.6, force: true, immediate: reduzido });
+        },
+      });
+    } else {
+      target.scrollIntoView({ behavior: reduzido ? 'auto' : 'smooth', block: 'start' });
     }
   }
 
@@ -245,7 +268,7 @@ export function App() {
       </a>
 
       {/* Header quieto (Aesop / MengTo / AI Design) */}
-      <header className={`site-header${headerScrolled ? ' is-scrolled' : ''}`}>
+      <header ref={headerRef} className={`site-header${headerScrolled ? ' is-scrolled' : ''}`}>
         <div className="container header-inner">
           <a href={`#${VIDEO_1.id}`} className="brand-mark" onClick={(e) => handleNavClick(e, `#${VIDEO_1.id}`)}>
             <span className="brand-mark__name">{BRAND.name}</span>
@@ -271,6 +294,7 @@ export function App() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-header"
+              aria-label="Chamar no WhatsApp"
             >
               <MessageCircle size={16} strokeWidth={1.5} aria-hidden="true" />
               <span>WhatsApp</span>
